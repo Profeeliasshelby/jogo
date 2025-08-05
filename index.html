@@ -42,7 +42,7 @@
       margin: 10px;
       border-radius: 5px;
     }
-    .map, .inventory, .tasklog {
+    .map, .inventory, .tasklog, .status, .avatar {
       margin-top: 10px;
     }
     .tasklog ul, .inventory ul {
@@ -53,9 +53,27 @@
       content: "\2714 ";
       color: lime;
     }
+    .bar {
+      width: 100%;
+      background: #555;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 20px;
+      background: limegreen;
+      width: 100%;
+    }
+    .avatar img {
+      width: 150px;
+      border-radius: 10px;
+    }
   </style>
 </head>
 <body>
+  <audio id="backgroundMusic" autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
   <header>
     <h1>Guardiões da Física</h1>
     <p>RPG Educacional - Missões e Desafios</p>
@@ -69,8 +87,24 @@
 
     <section id="gameScreen" class="screen">
       <h2>Missão Atual</h2>
-      <p id="missionText">Explorar as Ruínas de Galileia e resolver o enigma do MRU.</p>
+      <p id="missionText"></p>
       <button onclick="solveTask()">Resolver Desafio</button>
+      <button onclick="backToMenu()">Voltar ao Menu</button>
+
+      <div class="avatar">
+        <h3>Personagem</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/3288/3288912.png" alt="Avatar do Guardião da Física">
+        <p><strong>Nome:</strong> Newtonius</p>
+        <p><strong>Especialidade:</strong> Força e Movimento</p>
+      </div>
+
+      <div class="status">
+        <h3>Status do Jogador</h3>
+        <p>Pontuação: <span id="score">0</span></p>
+        <p>Vida:</p>
+        <div class="bar"><div id="lifeBar" class="bar-fill"></div></div>
+      </div>
+
       <div class="tasklog">
         <h3>Missões Concluídas</h3>
         <ul id="taskList"></ul>
@@ -84,8 +118,8 @@
       </div>
       <div class="map">
         <h3>Mapa</h3>
-        <p>Você está em: <strong id="mapLocation">Ruínas de Galileia</strong></p>
-        <button onclick="nextLocation()">Avançar para o Templo da Inércia</button>
+        <p>Você está em: <strong id="mapLocation"></strong></p>
+        <button onclick="nextLocation()">Avançar</button>
       </div>
     </section>
   </main>
@@ -95,21 +129,37 @@
 
   <script>
     let currentMission = 0;
+    let score = 0;
+    let life = 100;
+
     const missions = [
       {
-        text: "Explorar as Ruínas de Galileia e resolver o enigma do MRU.",
+        text: "Explorar as Ruínas de Galileia e resolver o enigma do MRU. Qual a velocidade média de um objeto que percorre 20m em 4s?",
         location: "Ruínas de Galileia",
-        item: "Ampulheta do Tempo"
+        item: "Ampulheta do Tempo",
+        question: "Qual a velocidade média de um objeto que percorre 20 metros em 4 segundos?",
+        answer: "5"
       },
       {
-        text: "Atravessar a Ponte do Templo da Inércia usando as Leis de Newton.",
+        text: "Atravessar a Ponte do Templo da Inércia usando as Leis de Newton. Força resultante em um objeto de 2kg que acelera a 3m/s²?",
         location: "Templo da Inércia",
-        item: "Escudo da Força"
+        item: "Escudo da Força",
+        question: "Força resultante em um corpo de 2kg com aceleração de 3m/s²?",
+        answer: "6"
       },
       {
-        text: "Calcular o empuxo para navegar na Cidade Submersa de Arquimedes.",
-        location: "Cidade Submersa de Arquimedes",
-        item: "Orbe da Flutuabilidade"
+        text: "Na Floresta Óptica, descubra qual espelho forma imagens reais e invertidas.",
+        location: "Floresta Óptica",
+        item: "Espelho Côncavo",
+        question: "Qual tipo de espelho forma imagens reais e invertidas quando o objeto está fora do foco?",
+        answer: "côncavo"
+      },
+      {
+        text: "No Laboratório de Faraday, calcule a resistência total de dois resistores de 4Ω em série.",
+        location: "Laboratório de Faraday",
+        item: "Multímetro Antigo",
+        question: "Qual é a resistência total de dois resistores de 4Ω ligados em série?",
+        answer: "8"
       }
     ];
 
@@ -119,11 +169,33 @@
       updateScreen();
     }
 
+    function backToMenu() {
+      document.getElementById("gameScreen").classList.remove("visible");
+      document.getElementById("startScreen").classList.add("visible");
+    }
+
     function solveTask() {
       const mission = missions[currentMission];
+      if (mission.question) {
+        let resposta = prompt(mission.question);
+        if (resposta.toLowerCase().trim() === mission.answer.toLowerCase()) {
+          alert("Resposta correta!");
+          score += 10;
+        } else {
+          alert("Resposta incorreta. Você perdeu 20 de vida.");
+          life -= 20;
+          if (life <= 0) {
+            alert("Game Over. Sua vida acabou.");
+            location.reload();
+            return;
+          }
+          updateStatus();
+          return;
+        }
+      }
+
       const taskList = document.getElementById("taskList");
       const inventory = document.getElementById("inventoryList");
-
       const taskItem = document.createElement("li");
       taskItem.textContent = mission.text;
       taskList.appendChild(taskItem);
@@ -131,6 +203,8 @@
       const newItem = document.createElement("li");
       newItem.textContent = mission.item;
       inventory.appendChild(newItem);
+
+      updateStatus();
     }
 
     function nextLocation() {
@@ -146,6 +220,11 @@
       const mission = missions[currentMission];
       document.getElementById("missionText").textContent = mission.text;
       document.getElementById("mapLocation").textContent = mission.location;
+    }
+
+    function updateStatus() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("lifeBar").style.width = life + "%";
     }
   </script>
 </body>
