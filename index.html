@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardiões da Física - RPG Educacional</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #222;
+      color: #fff;
+    }
+    header, footer {
+      background: #111;
+      text-align: center;
+      padding: 10px;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 800px;
+      padding: 20px;
+      background: #333;
+      border-radius: 10px;
+    }
+    .visible {
+      display: block;
+    }
+    button {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      margin: 10px;
+      border-radius: 5px;
+    }
+    .map, .inventory, .tasklog {
+      margin-top: 10px;
+    }
+    .tasklog ul, .inventory ul {
+      list-style: none;
+      padding: 0;
+    }
+    .tasklog li::before {
+      content: "\2714 ";
+      color: lime;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Guardiões da Física</h1>
+    <p>RPG Educacional - Missões e Desafios</p>
+  </header>
+  <main>
+    <section id="startScreen" class="screen visible">
+      <h2>Bem-vindo!</h2>
+      <p>Escolha um herói e comece sua jornada pelos reinos da Física.</p>
+      <button onclick="startGame()">Iniciar Jogo</button>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <h2>Missão Atual</h2>
+      <p id="missionText">Explorar as Ruínas de Galileia e resolver o enigma do MRU.</p>
+      <button onclick="solveTask()">Resolver Desafio</button>
+      <div class="tasklog">
+        <h3>Missões Concluídas</h3>
+        <ul id="taskList"></ul>
+      </div>
+      <div class="inventory">
+        <h3>Inventário</h3>
+        <ul id="inventoryList">
+          <li>Livro de Cálculos</li>
+          <li>Bússola de Vetores</li>
+        </ul>
+      </div>
+      <div class="map">
+        <h3>Mapa</h3>
+        <p>Você está em: <strong id="mapLocation">Ruínas de Galileia</strong></p>
+        <button onclick="nextLocation()">Avançar para o Templo da Inércia</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Desenvolvido para ensino de Física no Ensino Médio</p>
+  </footer>
+
+  <script>
+    let currentMission = 0;
+    const missions = [
+      {
+        text: "Explorar as Ruínas de Galileia e resolver o enigma do MRU.",
+        location: "Ruínas de Galileia",
+        item: "Ampulheta do Tempo"
+      },
+      {
+        text: "Atravessar a Ponte do Templo da Inércia usando as Leis de Newton.",
+        location: "Templo da Inércia",
+        item: "Escudo da Força"
+      },
+      {
+        text: "Calcular o empuxo para navegar na Cidade Submersa de Arquimedes.",
+        location: "Cidade Submersa de Arquimedes",
+        item: "Orbe da Flutuabilidade"
+      }
+    ];
+
+    function startGame() {
+      document.getElementById("startScreen").classList.remove("visible");
+      document.getElementById("gameScreen").classList.add("visible");
+      updateScreen();
+    }
+
+    function solveTask() {
+      const mission = missions[currentMission];
+      const taskList = document.getElementById("taskList");
+      const inventory = document.getElementById("inventoryList");
+
+      const taskItem = document.createElement("li");
+      taskItem.textContent = mission.text;
+      taskList.appendChild(taskItem);
+
+      const newItem = document.createElement("li");
+      newItem.textContent = mission.item;
+      inventory.appendChild(newItem);
+    }
+
+    function nextLocation() {
+      if (currentMission < missions.length - 1) {
+        currentMission++;
+        updateScreen();
+      } else {
+        alert("Parabéns! Todas as missões foram completadas.");
+      }
+    }
+
+    function updateScreen() {
+      const mission = missions[currentMission];
+      document.getElementById("missionText").textContent = mission.text;
+      document.getElementById("mapLocation").textContent = mission.location;
+    }
+  </script>
+</body>
+</html>
